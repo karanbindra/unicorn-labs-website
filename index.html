@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unicorn Labs — The Founder's Multiplier</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png">
+<meta name="theme-color" content="#0C1C54">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;900&display=swap" rel="stylesheet">
@@ -189,6 +196,9 @@ a{color:inherit}
   border:1px solid rgba(250,250,250,.28); background:rgba(250,250,250,.06); color:var(--off)}
 .field input::placeholder{color:rgba(250,250,250,.38)}
 .field input:focus-visible{outline:2px solid var(--yellow); outline-offset:2px; border-color:transparent}
+.field input.invalid{border-color:var(--yellow); background:rgba(242,201,76,.08)}
+.field .err{display:none; margin-top:7px; font-size:.85rem; color:var(--yellow)}
+.field.show-err .err{display:block}
 .step2{margin-top:34px; padding:24px 26px; border:1px dashed rgba(250,250,250,.26); border-radius:2px}
 .step2 .h{font-size:.9rem; font-weight:500; margin-bottom:12px; color:rgba(250,250,250,.8)}
 .step2 ul{margin:0; padding:0; list-style:none}
@@ -483,38 +493,37 @@ footer .wrap{padding:34px var(--gut); display:flex; flex-wrap:wrap; justify-cont
     </div>
 
     <!--
-      ZOHO CRM WIRING — replace the three placeholders below, then remove
-      the onsubmit="return false" attribute. See DEPLOY.md, step 4.
-        YOUR_ZOHO_FORM_ACTION_URL  -> the "Form Action" URL from your Zoho
-                                      web-to-lead form
-        YOUR_XNQSJSDP              -> hidden field xnQsjsdp value
-        YOUR_ZC_GAD                -> hidden field zc_gad value (may be blank)
+      ZOHO CRM WIRING — live. This form posts to Zoho's UL-Homepage-Leads
+      web form (Setup → Developer Space → Web Forms → Leads). Three fields,
+      one submission. If you ever rebuild the Zoho form from scratch, its
+      new snippet will hand you fresh xnQsjsdp / xmIwtLD values — swap them
+      in below along with the action URL.
     -->
-    <form class="form" id="waitlist-form" action="YOUR_ZOHO_FORM_ACTION_URL"
-          method="POST" accept-charset="UTF-8" onsubmit="return false">
-      <!-- name="Last Name" / "Company" / "Email" match Zoho's default Lead
-           field API names. If you rename or add fields in Zoho, update the
-           name="" attributes to match exactly — see DEPLOY.md, step 4. -->
-      <div class="field"><label for="n">Name</label><input id="n" name="Last Name" type="text" placeholder="Your name" autocomplete="name" required></div>
-      <div class="field"><label for="c">Company</label><input id="c" name="Company" type="text" placeholder="Company name" autocomplete="organization" required></div>
-      <div class="field"><label for="e">Email</label><input id="e" name="Email" type="email" placeholder="you@company.com" autocomplete="email" required></div>
-      <input type="hidden" name="xnQsjsdp" value="YOUR_XNQSJSDP">
-      <input type="hidden" name="zc_gad" value="YOUR_ZC_GAD">
-      <input type="hidden" name="xmIwtLD" value="">
+    <form class="form" id="waitlist-form" action="https://crm.zoho.com/crm/WebToLeadForm"
+          method="POST" accept-charset="UTF-8">
+
+      <div class="field"><label for="n">Name</label><input id="n" name="Last Name" type="text" placeholder="Your name" autocomplete="name">
+        <div class="err">Please add your name.</div></div>
+      <div class="field"><label for="c">Company</label><input id="c" name="Company" type="text" placeholder="Company name" autocomplete="organization">
+        <div class="err">Please add your company.</div></div>
+      <div class="field"><label for="e">Email</label><input id="e" name="Email" type="email" placeholder="you@company.com" autocomplete="email">
+        <div class="err">Please add a valid email.</div></div>
+
+      <input type="hidden" name="xnQsjsdp" value="11bb35d74c69b8a8e0d5fa53742aa2ea5c96b5bc2031f0a472e710e2b63e9000">
+      <input type="hidden" name="zc_gad" id="zc_gad" value="">
+      <input type="hidden" name="xmIwtLD" value="8be58ce1ab7b87c210655cc7977d223cb85abcdfb1c667315c1e78649c2205c8f22bbbdfcb3d540600fe43db3d9707d7">
       <input type="hidden" name="actionType" value="TGVhZHM=">
-      <input type="hidden" name="returnURL" value="https://YOUR-DOMAIN/thank-you">
+      <input type="hidden" name="returnURL" value="https://www.unicornlabs.co/thank-you">
+      <!-- Zoho honeypot — must stay present and always empty; it's how Zoho
+           silently filters bot submissions. Do not remove or rename. -->
+      <input type="hidden" name="aG9uZXlwb3Q" value="">
       <button class="btn btn-yellow" type="submit">Join the waitlist</button>
-      <div class="step2">
-        <div class="h">Step 2 asks for company specifics</div>
-        <ul>
-          <li>Venture-backed or bootstrapped, and stage if backed</li>
-          <li>Revenue range</li>
-          <li>Whether you have a CMO on board currently</li>
-          <li>Marketing team size and annual payroll in USD</li>
-          <li>Annual marketing spend excluding payroll, in USD</li>
-        </ul>
-      </div>
     </form>
+
+    <!-- Zoho web form analytics — tracks form views/conversions on their
+         side. Safe to keep; does not affect page appearance or speed
+         in any noticeable way. -->
+    <script id="wf_anal" src="https://crm.zohopublic.com/crm/WebFormAnalyticsServeServlet?rid=dbcf3b4fa06d66bbcdb13096fa3f35dabf987b2dbdcae68ddfdac649ae5a9727eda53a024b5f3432338b4489e401f915gidaf0eb189040be2b32124424a1406eb471a01b0ff3b79ef0331007ea5f41c17a1gid4655d6a99f8ca16b42e0bbf45eab5fc1e2c0fe3276fad8853d746d36e445a45agid5ecc2fcd232bbbdcc83ca0e009ad6bb1735e058af5984af53f88d9b1e85e16f0&tw=9a221e29cbf3da8ce76080efb46874bd94078f9fb047eee083609febe1579e5f&version=v2"></script>
   </div>
 </section>
 
@@ -525,5 +534,53 @@ footer .wrap{padding:34px var(--gut); display:flex; flex-wrap:wrap; justify-cont
   </div>
 </footer>
 
+<script>
+(function(){
+  var form = document.getElementById('waitlist-form');
+  if(!form) return;
+
+  var checks = [
+    {id:'n', test:function(v){ return v.trim().length > 0; }},
+    {id:'c', test:function(v){ return v.trim().length > 0; }},
+    {id:'e', test:function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }}
+  ];
+
+  function fieldWrap(input){ return input.closest('.field'); }
+  function clearError(input){
+    input.classList.remove('invalid');
+    fieldWrap(input).classList.remove('show-err');
+  }
+  function showError(input){
+    input.classList.add('invalid');
+    fieldWrap(input).classList.add('show-err');
+  }
+
+  checks.forEach(function(c){
+    var input = document.getElementById(c.id);
+    if(input) input.addEventListener('input', function(){ clearError(input); });
+  });
+
+  form.addEventListener('submit', function(e){
+    var firstInvalid = null;
+    checks.forEach(function(c){
+      var input = document.getElementById(c.id);
+      if(!input) return;
+      if(c.test(input.value)){
+        clearError(input);
+      } else {
+        showError(input);
+        if(!firstInvalid) firstInvalid = input;
+      }
+    });
+    if(firstInvalid){
+      e.preventDefault();
+      firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
+      firstInvalid.focus({preventScroll:true});
+      return false;
+    }
+    // all fields valid — submits to Zoho normally from here.
+  });
+})();
+</script>
 </body>
 </html>

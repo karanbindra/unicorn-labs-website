@@ -10,9 +10,16 @@ form landing in Zoho, on the free tier of both.
 
 ```
 unicorn-labs-site/
-  index.html       ← the homepage
-  thank-you.html    ← where the form redirects after a successful submit
-  DEPLOY.md         ← this file
+  index.html                     ← the homepage
+  thank-you.html                 ← where the form redirects after a successful submit
+  favicon.svg                    ← the mark, vector — modern browsers use this
+  favicon.ico                    ← fallback for older browsers
+  favicon-16x16.png              ← fallback PNG sizes
+  favicon-32x32.png
+  apple-touch-icon.png           ← iOS home-screen icon
+  android-chrome-192x192.png     ← Android home-screen icon
+  android-chrome-512x512.png
+  DEPLOY.md                      ← this file
 ```
 
 That's the whole site. No build step, no dependencies — it's static HTML
@@ -55,57 +62,64 @@ automatically.
 
 ---
 
-## 4. Wire the waitlist form to Zoho CRM
+## 4. Wire the waitlist form to Zoho CRM — ✅ done
 
-Zoho CRM has a **Web-to-Lead form** feature built into the free tier that
-posts form submissions straight into your Leads module — no Zapier, no
-middleware, no cost.
+This is already wired into `index.html` with real values from your
+`UL-Homepage-Leads` form — action URL, `xnQsjsdp`, `xmIwtLD`, the honeypot
+field, and the analytics tracking script are all in place. Nothing left to
+edit here. The steps below are kept for reference, in case you ever rebuild
+the Zoho form from scratch and need to swap in new values.
+
+
+The site's waitlist form asks for **three things: name, company, email.**
+That's it — no second step, no custom fields. Zoho's free tier doesn't
+support custom fields, and every one of the original follow-up questions
+(revenue band, funding stage, CMO status, payroll, spend) would have
+needed one. Rather than fight the plan's limits, those questions are
+dropped from the form entirely — you can ask them directly once someone's
+on the list.
+
+Zoho CRM's **Web-to-Lead form** feature (free tier) posts submissions
+straight into your Leads module using only standard fields — no Zapier,
+no middleware, no cost, and no custom-field problem.
 
 1. In Zoho CRM: **Setup → Developer Space → Web Forms → Leads → Create Web
    Form**.
-2. Add the fields you want captured. At minimum, map **Last Name**,
-   **Company**, and **Email** — these already match the `name=""`
-   attributes in `index.html`, so no HTML changes are needed if you use
-   Zoho's default field names.
-3. Zoho generates an HTML snippet for the form. You don't need the whole
-   snippet — you need three values out of it:
+2. Add three fields, all standard, no custom fields needed:
+
+   | On the page | Zoho field | Type |
+   |---|---|---|
+   | Name | *(standard)* Last Name | Text |
+   | Company | *(standard)* Company | Text |
+   | Email | *(standard)* Email | Email |
+
+3. On the form's settings screen (the one with **Form Location URL** and
+   **Action on Submission**):
+   - **Form Location URL** — enter `https://www.unicornlabs.co/` (or
+     wherever the form actually lives). Zoho uses this to validate
+     submissions are coming from your real site rather than somewhere
+     else, so it needs to be exact.
+   - **Action on Submission** — choose **Redirect to Custom URL** (already
+     selected in your screenshot) and enter
+     `https://www.unicornlabs.co/thank-you` in the URL field. Cloudflare
+     Pages serves `thank-you.html` at that clean URL automatically, no
+     `.html` needed.
+   - Leave **Assign Owner** as the default (you) and **Notify Leads Owner**
+     on, so you get an email the moment someone applies.
+4. Zoho generates an HTML snippet once the form is saved. You need three
+   things out of it:
    - the form's **action URL** (something like
      `https://crm.zoho.com/crm/WebToLeadForm`)
    - the hidden field **`xnQsjsdp`**
    - the hidden field **`zc_gad`** (sometimes blank — copy whatever value
      Zoho gives you, even if empty)
-4. Open `index.html`, find the `<form id="waitlist-form">` block near the
-   bottom, and replace:
-   - `YOUR_ZOHO_FORM_ACTION_URL` → the action URL
-   - `YOUR_XNQSJSDP` → your `xnQsjsdp` value
-   - `YOUR_ZC_GAD` → your `zc_gad` value
-   - `YOUR-DOMAIN` in the `returnURL` hidden field → your live domain, so
-     it points at `thank-you.html`
-5. Delete `onsubmit="return false"` from the `<form>` tag — that attribute
-   is only there so the button doesn't misfire while the form is unwired.
+5. Open `index.html`, find the `<form id="waitlist-form">` block near the
+   bottom, and replace `YOUR_ZOHO_FORM_ACTION_URL`, `YOUR_XNQSJSDP`,
+   `YOUR_ZC_GAD`, and `YOUR-DOMAIN` in the `returnURL` hidden field with
+   your live domain. The `name=""` attributes on the three visible fields
+   already match Zoho's standard field names, so nothing else to check.
 6. Commit and push. Submit a real test entry on the live site and confirm
    it appears in Zoho under Leads within a minute.
-
-### On the step-2 fields (company specifics)
-
-The form currently captures name, company and email — step one only. The
-five qualification questions (revenue band, funding stage, CMO on board,
-payroll, spend) are listed as a preview under the button but aren't wired
-to anything yet, by design — that was the deliberate two-step split.
-
-Two ways to actually build step two, in order of effort:
-
-- **Simplest:** make those five questions their own Zoho web form on
-  `thank-you.html`, i.e. the page they land on right after submitting step
-  one already asks the follow-up questions. Same Web-to-Lead mechanism,
-  same setup as above, second form.
-- **More seamless:** reveal the five fields inline with JavaScript after
-  step one is filled, all inside one Zoho form, so it never feels like a
-  page change. This needs a bit more code — flag it if you want this
-  built out.
-
-Either way, keep step one short. The point of splitting it was to capture
-a contactable lead before asking about payroll.
 
 ---
 
@@ -130,3 +144,5 @@ no plan to upgrade.
       for it to finish provisioning).
 - [ ] Check the "Partner enquiry" button still scrolls to the waitlist
       section correctly once the form's `action` is set.
+- [ ] Confirm the favicon (the mark) shows up in the browser tab — hard-refresh
+      if it doesn't appear immediately, browsers cache favicons aggressively.
